@@ -7,3 +7,8 @@ check check-offline:
 
 check-kernel:
 	$(PYTHON) tools/test_kernel.py
+
+.PHONY: check-proof
+check-proof:
+	$(PYTHON) tests/test_rattle.py
+	$(PYTHON) -u tools/check_rattle.py
