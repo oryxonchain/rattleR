@@ -1,0 +1,31 @@
+name: Rattle expressions
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/expressions.yml
+      - .bazelversion
+      - MODULE.bazel
+      - MODULE.bazel.lock
+      - engine/BUILD.bazel
+      - engine/src/**
+      - native/**
+      - reference/scalars.tsv
+      - tests/test_cli.py
+      - tools/rattle_toolchain.py
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Build the Rattle binary and run the CLI checks
+        run: make check-native
