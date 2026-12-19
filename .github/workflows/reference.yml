@@ -1,0 +1,49 @@
+name: GNU R reference
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/reference.yml
+      - Makefile
+      - examples/replicates.csv
+      - reference/**
+      - tests/replicates.R
+      - tests/test_reference.py
+      - tools/*reference*.py
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    container: debian:13-slim
+    timeout-minutes: 15
+    steps:
+      - name: Install runtime dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl dpkg git make python3 tzdata \
+            libblas3 liblapack3 libbz2-1.0 libdeflate0 libgomp1 libicu76 liblzma5 \
+            libpcre2-8-0 libreadline8t64 libtirpc3t64 libzstd1 zlib1g
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Record the host and compare a fresh install
+        run: |
+          uname -sm
+          dpkg-query -W libc6 libblas3 liblapack3 libicu76
+          test ! -d build/debs
+          make check
+      - name: Replay with a different host time zone and no downloads
+        env:
+          TZ: Asia/Tokyo
+          R_LIBS_USER: /tmp
+          R_DEFAULT_PACKAGES: 'NULL'
+        run: |
+          make check-offline
+          sha256sum reference/environment.tsv reference/expected.tsv
