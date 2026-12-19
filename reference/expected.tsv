@@ -1,0 +1,25 @@
+case	value	type	names	missing	warnings	error
+study.samples	c(81, 95, 100)	double	c("S1", "S2", "S3")	c(FALSE, FALSE, FALSE)	character(0)	NULL
+study.n_samples	3L	integer	NULL	FALSE	character(0)	NULL
+study.n_readings	5L	integer	NULL	FALSE	character(0)	NULL
+study.b	c(82, 96, NA)	double	c("S1", "S2", "S3")	c(FALSE, FALSE, TRUE)	character(0)	NULL
+study.missing_b	c(FALSE, FALSE, TRUE)	logical	c("S1", "S2", "S3")	c(FALSE, FALSE, FALSE)	character(0)	NULL
+study.equal	92	double	NULL	FALSE	character(0)	NULL
+study.pooled	90.400000000000006	double	NULL	FALSE	character(0)	NULL
+mean.propagate_na	NA_real_	double	NULL	TRUE	character(0)	NULL
+mean.omit_na	89	double	NULL	FALSE	character(0)	NULL
+mean.all_missing	NaN	double	NULL	TRUE	character(0)	NULL
+sum.empty	0L	integer	NULL	FALSE	character(0)	NULL
+sum.zero	0	double	NULL	FALSE	character(0)	NULL
+subset.empty	numeric(0)	double	character(0)	logical(0)	character(0)	NULL
+subset.reorder	c(100, 81, 81)	double	c("S3", "S1", "S1")	c(FALSE, FALSE, FALSE)	character(0)	NULL
+logical.three_valued	c(NA, FALSE, NA)	logical	NULL	c(TRUE, FALSE, TRUE)	character(0)	NULL
+vector.nonfinite	c(NA, NaN, Inf, -Inf)	double	NULL	c(TRUE, TRUE, FALSE, FALSE)	character(0)	NULL
+vector.null	NULL	NULL	NULL	logical(0)	character(0)	NULL
+vector.escaped	"a\tb\nc"	character	"quoted \"name\""	FALSE	character(0)	NULL
+warning.recycle	c(2L, 4L, 4L)	integer	NULL	c(FALSE, FALSE, FALSE)	"longer object length is not a multiple of shorter object length"	NULL
+warning.overflow	NA_integer_	integer	NULL	TRUE	"NAs produced by integer overflow"	NULL
+warning.ordered	NA_real_	double	NULL	TRUE	c("NaNs produced", "NAs introduced by coercion")	NULL
+error.non_numeric	NULL	NULL	NULL	logical(0)	character(0)	"non-numeric argument to binary operator"
+error.out_of_bounds	NULL	NULL	NULL	logical(0)	character(0)	"subscript out of bounds"
+error.after_warning	NULL	NULL	NULL	logical(0)	"NaNs produced"	"invalid result"
