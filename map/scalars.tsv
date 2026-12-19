@@ -1,0 +1,94 @@
+line	status	case	scope
+446	case	precedence	End of a nonempty program
+447	case	blank_line	Blank lines between statements
+448	case	lines	Newline after a complete expression
+449	case	trailing	Semicolon after a complete expression
+450	gap	-	Stop on first error instead of recovering
+453	case	neg_power	Top-level expression
+454	case	assign_equal	Single name at statement level
+455	gap	-	Help requests
+458	case	nested	Expression as an argument
+459	gap	-	Help requests inside calls
+462	case	decimal	Finite decimal, scientific or whole L literal
+463	gap	-	Strings
+464	gap	-	NULL
+465	gap	-	Pipe placeholder
+466	case	assign	ASCII identifiers only
+468	gap	-	Blocks
+469	case	group_power	Grouping without nested assignment
+471	case	neg_power	Prefix minus below power
+472	case	plus	Unary plus
+473	gap	-	Logical negation
+474	gap	-	Unary formulas
+475	gap	-	Help requests
+477	gap	-	Sequences
+478	case	precedence	Scalar addition
+479	case	left_subtraction	Scalar subtraction
+480	case	precedence	Scalar multiplication
+481	case	left_division	Scalar division
+482	case	power_chain	Right-associative power
+483	gap	-	Special infix operators
+484	gap	-	Formulas
+485	gap	-	Comparisons
+486	gap	-	Comparisons
+487	gap	-	Comparisons
+488	gap	-	Comparisons
+489	gap	-	Comparisons
+490	gap	-	Comparisons
+491	gap	-	Logical operators
+492	gap	-	Logical operators
+493	gap	-	Logical operators
+494	gap	-	Logical operators
+495	gap	-	Pipe
+496	gap	-	Pipe binding
+497	case	assign	Single name and one <- per statement
+498	gap	-	Right assignment
+499	gap	-	Function definitions
+501	gap	-	Anonymous function shorthand
+502	case	nested	Direct calls to abs, sqrt and log only
+503	gap	-	Conditions
+504	gap	-	Branches
+505	gap	-	For loops
+506	gap	-	While loops
+507	gap	-	Repeat loops
+508	gap	-	Double bracket indexing
+509	gap	-	Indexing
+510	gap	-	Namespace access
+511	gap	-	Namespace access
+512	gap	-	Namespace access
+513	gap	-	Namespace access
+514	gap	-	Namespace access
+515	gap	-	Namespace access
+516	gap	-	Namespace access
+517	gap	-	Namespace access
+518	gap	-	Member access
+519	gap	-	Member access
+520	gap	-	Member access
+521	gap	-	Member access
+522	gap	-	Loop control
+523	gap	-	Loop control
+527	gap	-	Conditional syntax
+530	gap	-	If conditions
+533	gap	-	Loop conditions
+537	gap	-	Expression lists in blocks
+538	gap	-	Expression lists in blocks
+539	gap	-	Expression lists in blocks
+540	gap	-	Expression lists in blocks
+541	gap	-	Expression lists in blocks
+542	gap	-	Expression lists in blocks
+545	case	absolute	One argument
+546	case	positional	Multiple arguments for log
+549	gap	-	Empty argument
+550	case	nested	Positional argument
+551	gap	-	Missing named argument
+552	case	named	Exact named arguments
+553	gap	-	String or NULL argument tags
+554	gap	-	String or NULL argument tags
+555	gap	-	String or NULL argument tags
+556	gap	-	String or NULL argument tags
+559	gap	-	Function parameters
+560	gap	-	Function parameters
+561	gap	-	Function parameters
+562	gap	-	Function parameters
+563	gap	-	Function parameters
+567	case	mixed_args	Argument separator only

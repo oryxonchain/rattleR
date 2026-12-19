@@ -49,6 +49,22 @@ class RepositoryTests(unittest.TestCase):
         for entry in exports:
             self.assertEqual(entry["version"], versions[entry["package"]], entry["package"])
 
+    def test_scalar_grammar_map(self):
+        grammar = rows("map/grammar.tsv")
+        coverage = rows("map/scalars.tsv")
+        self.assertEqual([r["line"] for r in grammar], [r["line"] for r in coverage])
+        examples = rows("reference/scalars.tsv")
+        names = {r["id"] for r in examples}
+        self.assertEqual(len(examples), len(names))
+        for entry in coverage:
+            with self.subTest(line=entry["line"]):
+                self.assertTrue(entry["scope"].strip())
+                self.assertIn(entry["status"], ("case", "gap"))
+                if entry["status"] == "case":
+                    self.assertIn(entry["case"], names)
+                else:
+                    self.assertEqual(entry["case"], "-")
+
     def test_documented_inventory(self):
         readme = (ROOT / "map/README.md").read_text(encoding="utf-8")
         for name in ("grammar", "types", "primitives", "packages", "exports"):

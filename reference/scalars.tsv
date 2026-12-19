@@ -1,0 +1,37 @@
+id	source	type	value
+precedence	2 + 3 * 4	double	14
+neg_power	-2^2	double	-4
+group_power	(-2)^2	double	4
+power_chain	2^3^2	double	512
+negative_exponent	2^-2	double	0.25
+negative_both	-2^-2	double	-0.25
+star_power	2**3	double	8
+left_subtraction	8 - 3 - 1	double	4
+left_division	24 / 4 / 2	double	3
+plus	+2L	integer	2
+decimal	.5 + 1. + 2.5e-1	double	1.75
+exponent	1E+3 / 8	double	125
+integer	2L + 3L * 4L	integer	14
+integer_divide	3L / 2L	double	1.5
+integer_power	2L^3L	double	8
+mixed	5L - 2.5	double	2.5
+roundoff	0.1 + 0.2	double	0.30000000000000004
+limit_integer	2147483647L	integer	2147483647
+absolute	abs(x = -7L)	integer	7
+root	sqrt(x = 16L)	double	4
+nested	sqrt(abs(-36))	double	6
+positional	log(8, 2)	double	3
+named	log(base = 2, x = 8)	double	3
+mixed_args	log(100, base = 10)	double	2
+log_default	log(1)	double	0
+assign	sample_1 <- 4L; sample_1 + 2L	integer	6
+assign_equal	.sample = 3; .sample^2	double	9
+reassign	x <- 2; x <- x + 1; x	double	3
+lines	x <- 3\ny <- 4\nsqrt(x^2 + y^2)	double	5
+continuation	2 + # operator continues\n    3 * 4	double	14
+line_break	2\n    +3	double	3
+multiline	(2\n    + 3) * 4	double	20
+comments	# readings\r\n5 + 2 # total	double	7
+trailing	6;	double	6
+blank_line	\n\n9\n	double	9
+assign_last	a <- 7L	integer	7

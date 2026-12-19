@@ -1,5 +1,6 @@
 """Compare two fresh GNU R runs with the frozen study and optional candidate."""
 import argparse
+import csv
 from difflib import unified_diff
 from pathlib import Path
 import subprocess
@@ -66,10 +67,26 @@ def show_study(cases):
           f"The pooled mean is {equal - pooled:.1f} percentage points lower.")
 
 
+def check_scalars(home):
+    # Run the fixed R example code only. The source column is input to rattleR.
+    with (REF / "scalars.tsv").open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle, delimiter="\t"))
+    expected = ["id\ttype\tvalue"] + [
+        "\t".join([row["id"], row["type"], row["value"]]) for row in rows
+    ]
+    actual = run_r(home, REF / "scalars.R").splitlines()
+    if expected != actual:
+        raise ValueError("Scalar reference changed\n" + "\n".join(
+            unified_diff(expected, actual, fromfile="reference/scalars.tsv", tofile="GNU R", lineterm="")
+        ))
+    print(f"{len(rows)} scalar types and values matched GNU R.")
+
+
 def check(offline, candidate):
     expected = parse((REF / "expected.tsv").read_text(encoding="utf-8"), "reference")
     with runtime(offline) as home:
         check_environment(manifest(home))
+        check_scalars(home)
         run_r(home, ROOT / "tests/replicates.R", REF / "replicates.R", EXAMPLE)
         command = (REF / "cases.R", REF / "replicates.R", EXAMPLE)
         first = parse(run_r(home, *command), "run 1")

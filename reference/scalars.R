@@ -1,0 +1,48 @@
+# Only fixed expressions live here. The comparison never feeds input text to R.
+emit <- function(id, value) {
+    stopifnot(length(value) == 1L, is.numeric(value), is.finite(value))
+    cat(id, typeof(value), sprintf("%.17g", value), sep = "\t")
+    cat("\n")
+}
+cat("id\ttype\tvalue\n")
+emit("precedence", 2 + 3 * 4)
+emit("neg_power", -2^2)
+emit("group_power", (-2)^2)
+emit("power_chain", 2^3^2)
+emit("negative_exponent", 2^-2)
+emit("negative_both", -2^-2)
+emit("star_power", 2**3)
+emit("left_subtraction", 8 - 3 - 1)
+emit("left_division", 24 / 4 / 2)
+emit("plus", +2L)
+emit("decimal", .5 + 1. + 2.5e-1)
+emit("exponent", 1E+3 / 8)
+emit("integer", 2L + 3L * 4L)
+emit("integer_divide", 3L / 2L)
+emit("integer_power", 2L^3L)
+emit("mixed", 5L - 2.5)
+emit("roundoff", 0.1 + 0.2)
+emit("limit_integer", 2147483647L)
+emit("absolute", abs(x = -7L))
+emit("root", sqrt(x = 16L))
+emit("nested", sqrt(abs(-36)))
+emit("positional", log(8, 2))
+emit("named", log(base = 2, x = 8))
+emit("mixed_args", log(100, base = 10))
+emit("log_default", log(1))
+emit("assign", { sample_1 <- 4L; sample_1 + 2L })
+emit("assign_equal", { .sample = 3; .sample^2 })
+emit("reassign", { x <- 2; x <- x + 1; x })
+emit("lines", { x <- 3
+    y <- 4
+    sqrt(x^2 + y^2) })
+emit("continuation", 2 + # operator continues
+    3 * 4)
+emit("line_break", { 2
+    +3 })
+emit("multiline", (2
+    + 3) * 4)
+emit("comments", 5 + 2)
+emit("trailing", { 6; })
+emit("blank_line", 9)
+emit("assign_last", { a <- 7L })
