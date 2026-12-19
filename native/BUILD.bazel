@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "rattleR",
+    root = "cli.rs",
+    srcs = ["cli.rs"],
+    deps = [
+        "//engine:rattler",
+        "@rattle//library/std",
+    ],
+)

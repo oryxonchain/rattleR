@@ -1,4 +1,5 @@
 //! Bounded scalar R expressions. The same sources build with Rattle and rustc.
+mod eval;
 mod lexer;
 mod parser;
 

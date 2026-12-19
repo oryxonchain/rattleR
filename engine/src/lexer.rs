@@ -2,6 +2,7 @@ use crate::{Error, Number, Operator, Span, MAX_BYTES, MAX_TOKENS};
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub(super) enum Kind {
+    Invalid(&'static str),
     Numeric(Number),
     Word,
     Op(Operator),
@@ -19,6 +20,16 @@ pub(super) enum Kind {
 pub(super) struct Token {
     pub kind: Kind,
     pub span: Span,
+}
+
+impl Token {
+    // Defer errors in arguments until the parser has checked the callee.
+    pub fn error(self, expected: &str) -> Error {
+        match self.kind {
+            Kind::Invalid(reason) => self.span.error(reason),
+            _ => self.span.error(expected),
+        }
+    }
 }
 
 fn digits(bytes: &[u8], mut i: usize) -> usize {
@@ -40,14 +51,15 @@ fn numeric(source: &str, start: usize) -> Result<(Number, usize), Error> {
         if matches!(bytes.get(end), Some(b'+' | b'-')) {
             end += 1;
         }
-        if digits(bytes, end) == end {
+        let last = digits(bytes, end);
+        if last == end {
             return Err(Span {
                 start: exponent,
                 end,
             }
             .error("expected exponent digits"));
         }
-        end = digits(bytes, end);
+        end = last;
     }
     let text = &source[start..end];
     let span = Span { start, end };
@@ -149,15 +161,16 @@ pub(super) fn lex(source: &str) -> Result<Vec<Token>, Error> {
                         | "..."
                 ) || (word.starts_with("..") && word.len() > 2 && digits(bytes, start + 2) == i)
                 {
-                    return Err(Span { start, end: i }.error("unsupported reserved name"));
+                    Kind::Invalid("unsupported reserved name")
+                } else {
+                    Kind::Word
                 }
-                Kind::Word
             }
             _ => {
                 while !source.is_char_boundary(i) {
                     i += 1;
                 }
-                return Err(Span { start, end: i }.error("unsupported token"));
+                Kind::Invalid("unsupported token")
             }
         };
         let span = Span { start, end: i };

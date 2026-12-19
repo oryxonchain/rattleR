@@ -1,0 +1,13 @@
+[package]
+name = "rattler-lab"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "rattler"
+path = "engine/src/lib.rs"
+
+[[bin]]
+name = "rattleR"
+path = "native/cli.rs"

@@ -20,11 +20,7 @@ pub fn parse(source: &str) -> Result<Program, Error> {
                 parser.take();
             }
             Kind::End | Kind::Newline => {}
-            _ => {
-                return Err(token
-                    .span
-                    .error("expected an operator or statement separator"))
-            }
+            _ => return Err(token.error("expected an operator or statement separator")),
         }
         parser.lines();
     }
@@ -131,7 +127,7 @@ impl Parser<'_> {
                     span,
                 )
             }
-            _ => return Err(start.error("expected an expression")),
+            _ => return Err(token.error("expected an expression")),
         };
         loop {
             if nested {
@@ -166,7 +162,7 @@ impl Parser<'_> {
 
     fn close(&mut self) -> Result<Span, Error> {
         if self.current().kind != Kind::Right {
-            return Err(self.current().span.error("expected ')'"));
+            return Err(self.current().error("expected ')'"));
         }
         Ok(self.take().span)
     }
@@ -192,7 +188,11 @@ impl Parser<'_> {
             "abs" => Function::Abs,
             "sqrt" => Function::Sqrt,
             "log" => Function::Log,
-            _ => return Err(name.span.error("unsupported function")),
+            _ => {
+                return Err(name
+                    .span
+                    .error(&format!("unsupported function '{}'", name.text)))
+            }
         };
         self.take(); // opening parenthesis
         let mut arguments = Vec::new();
