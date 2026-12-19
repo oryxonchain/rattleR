@@ -71,3 +71,38 @@ fn no_prefix_tree_on_bad_input() {
         assert!(parse(source).is_err(), "{source:?}");
     }
 }
+
+#[test]
+fn worked_example_uses_equal_sample_weights() {
+    let tree = parse(include_str!("../examples/weights.R")).unwrap();
+    assert_eq!(tree.evaluate().unwrap(), rattler::Number::Double(92.0));
+}
+
+#[test]
+fn truncated_inputs_never_return_an_invalid_span() {
+    let examples = [
+        "# µg\r\n x <- sqrt(abs(-25L))\nx + .5e-1",
+        "log(base = 2, x = 8) ^ -2 ** 3",
+        "1; (2 + 3) / 0",
+        "x <- 1\n  system('unavailable')",
+    ];
+    for source in examples {
+        for (end, _) in source.char_indices() {
+            let prefix = &source[..end];
+            let check = |span: rattler::Span| {
+                assert!(prefix.get(span.start..span.end).is_some());
+            };
+            match parse(prefix) {
+                Err(error) => check(error.span),
+                Ok(program) => {
+                    for node in program.nodes() {
+                        check(node.span);
+                    }
+                    if let Err(error) = program.evaluate() {
+                        check(error.span);
+                    }
+                }
+            }
+        }
+    }
+}
