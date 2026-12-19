@@ -35,9 +35,15 @@ The planned mean is (81 + 95 + 100) / 3 = **92.0%** for three independent sample
 
 [The study tests](../tests/replicates.R) check the raw readings, missingness, both denominators and both means against the hand calculations.
 
+## Scalar expressions
+
+[scalars.R](scalars.R) contains fixed GNU R expressions. The reference runner compares their IDs, types and values with [scalars.tsv](scalars.tsv). The source column goes only to the [rattleR CLI](../engine/README.md). Literal `\n` and `\r` in that column encode newlines and carriage returns.
+
+`make check-cli` compares the CLI output with this transcript without starting R. It checks integer text and double values at binary64 precision, including the sign of zero. The scalar transcript covers finite success cases. It is separate from the six-field comparison below.
+
 ## Comparing results
 
-Once the package cache is populated, `make check-offline` runs the same tests without downloading anything. Both commands require a matching runtime manifest, run the study assertions, launch the [cases](cases.R) in two separate R processes and compare both transcripts with the [frozen results](expected.tsv). The tests also supply the wrong pooled mean to the command line and require it to fail for that specific mismatch.
+Run `make check` to populate the package cache. Then `make check-offline` repeats the tests without downloading anything. Both commands require a matching runtime manifest, run the study assertions, launch the [cases](cases.R) in two separate R processes and compare both transcripts with the [frozen results](expected.tsv). The tests also supply the wrong pooled mean to the command line and require it to fail for that specific mismatch.
 
 To evaluate another implementation, produce a UTF-8 TSV with the same header and case IDs. The runner reads the file as data and never evaluates its contents.
 
