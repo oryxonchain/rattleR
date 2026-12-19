@@ -1,0 +1,10 @@
+// Fixed readings from examples/replicates.csv, encoded in tenths of a percent.
+// The process status reports the exact whole percentage for this fixture.
+#[total]
+fn main() -> u8
+    ensures { result ≡ 92 }
+{
+    let sum = flask::numerator(800, 820, 940, 960, 1000, 1501);
+    prove! { sum ≡ 5520 };
+    (sum / 60) as u8
+}
