@@ -4,7 +4,7 @@ The reference targets Debian 13 on x86-64 with Python 3.11 or later. For a minim
 
 ```sh
 apt-get update
-apt-get install -y --no-install-recommends ca-certificates curl dpkg make python3 \
+apt-get install -y --no-install-recommends ca-certificates curl dpkg git make python3 tzdata \
   libblas3 liblapack3 libbz2-1.0 libdeflate0 libgomp1 libicu76 liblzma5 \
   libpcre2-8-0 libreadline8t64 libtirpc3t64 libzstd1 zlib1g
 ```
@@ -12,8 +12,7 @@ apt-get install -y --no-install-recommends ca-certificates curl dpkg make python
 From the repository root, run as a regular user.
 
 ```sh
-python3 tools/reference_env.py > /tmp/rattleR-environment.tsv
-diff -u reference/environment.tsv /tmp/rattleR-environment.tsv
+make check
 ```
 
 The first run fetches 16 binary packages from [CRAN for Debian](https://cran.r-project.org/bin/linux/debian/trixie-cran46/). The file [linux-amd64.sha256](linux-amd64.sha256) records filenames and SHA-256 digests from the CRAN package index. The runner checks each archive before extraction, including cached copies in `build/debs/`. Use `--offline` to require a full cache. A missing package or digest mismatch stops the run.
@@ -38,7 +37,7 @@ The planned mean is (81 + 95 + 100) / 3 = **92.0%** for three independent sample
 
 ## Comparing results
 
-Run `make check` from the repository root. Once the package cache is populated, `make check-offline` runs the same tests without downloading anything. Both commands require a matching runtime manifest, run the study assertions, launch the [cases](cases.R) in two separate R processes and compare both transcripts with the [frozen results](expected.tsv). The tests also supply the wrong pooled mean to the command line and require it to fail for that specific mismatch.
+Once the package cache is populated, `make check-offline` runs the same tests without downloading anything. Both commands require a matching runtime manifest, run the study assertions, launch the [cases](cases.R) in two separate R processes and compare both transcripts with the [frozen results](expected.tsv). The tests also supply the wrong pooled mean to the command line and require it to fail for that specific mismatch.
 
 To evaluate another implementation, produce a UTF-8 TSV with the same header and case IDs. The runner reads the file as data and never evaluates its contents.
 

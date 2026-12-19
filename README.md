@@ -1,44 +1,40 @@
 # rattleR
 
-rattleR is an experimental port of selected R operations to [Rattle](https://github.com/anthropics/rattle). The first application is a chart editor where you can trace a plotted number back to its input rows.
+rattleR is an experimental port of selected R operations to [Rattle](https://github.com/anthropics/rattle). The goal is to let a researcher trace a value in a chart back to the rows and calculation that produced it.
 
-## The question
+Today you can run GNU R reference tests and build a Rattle program that proves one calculation on fixed inputs. This prototype cannot yet execute general R scripts, import spreadsheets or render charts.
 
-How can someone tell whether a chart follows the analysis plan? Consider three samples with two measurements each except for one missing value.
+## Why the averaging rule matters
 
-| Sample | A | B | Sample mean |
+The [example data](examples/replicates.csv) contain three independent samples. Each has two readings except S3, whose second reading is missing.
+
+| Sample | Reading A | Reading B | Sample mean |
 | --- | ---: | ---: | ---: |
-| S1 | 80 | 82 | 81 |
-| S2 | 94 | 96 | 95 |
-| S3 | 100 | NA | 100 |
+| S1 | 80% | 82% | 81% |
+| S2 | 94% | 96% | 95% |
+| S3 | 100% | NA | 100% |
 
-If each sample should have equal weight, the answer is 92.0. Pool the five readings and the answer changes to 90.4. Both figures can look reasonable. The software needs the rule about independent samples before it can check the result. All example data in this repository are synthetic.
+Giving each sample equal weight yields **92.0%**. Pooling the five readings yields **90.4%** because S3 gets only one fifth of the weight. The choice of which unit to average belongs to the researcher. These data are synthetic.
 
-## Approach
+The [Rattle program](examples/study/src/main.rt) encodes equal sample weights. It proves that the numerator is 5,520 and returns 92 after division by 60. Change only the required return value to 93 and the proof fails. The [proof workflow](https://github.com/oryxonchain/rattleR/actions/workflows/rattle.yml) checks the failed return condition and compares two successful builds byte for byte.
 
-* Use GNU R 4.6.2 as the reference for compatibility tests and track the parts of the language still to port.
-* Translate a bounded subset of R expressions into Rattle. Reject unsupported semantics explicitly.
-* Keep chart requests declarative. A model can propose a plan, a person can inspect it, and deterministic code computes the numbers.
-* Check numerical results, labels and geometry separately. A theorem about one formula does not cover a file reader, a browser or the scientific choice of analysis.
+## Run the checks
 
-This is a research prototype. Full R compatibility and an end-to-end proof are open engineering goals. Do not use it to certify research results.
+Run these commands from the repository root. Each check has its own dependencies and scope.
 
-## Run the reference check
+| Command | Requirements | What it checks |
+| --- | --- | --- |
+| `make check-repo` | Git, Make and Python 3.11+ | Local documentation links, the [R inventory](map/README.md) and the reference manifest |
+| `make check` | [Debian 13 x86-64 dependencies](reference/README.md) | Runs the study and compares two GNU R runs with the [expected results](reference/expected.tsv) |
+| `make check-offline` | Archives cached by `make check` | Repeats the reference checks without downloads |
+| `make check-kernel` | Python 3.11+ and a Rust compiler with `round_ties_even` | Tests the arithmetic and rounding expressions compiled as Rust |
+| `make check-proof` | [Linux x86-64 with AVX2 and the proof dependencies](kernel/README.md) | Checks the Rattle contracts, runs the program twice and rejects the false claim |
+| `z3 proof/flask-mean.smt2` | Z3 | Checks the [separate arithmetic model](proof/README.md) for the mean, label and bar width |
 
-On Debian 13 x86-64 with the [reference dependencies](reference/README.md), run the following from the repository root.
+The reference runner downloads a pinned GNU R runtime. To compare another implementation against it, see the [transcript format](reference/README.md#comparing-results).
 
-```sh
-make check
-```
+## What the proof covers
 
-The command downloads and verifies a local GNU R 4.6.2 runtime, checks the worked example and compares 24 cases across two fresh R processes. It then checks that substituting 90.4% for 92.0% produces a failing result. Use `make check-offline` for later runs with cached archives.
+The proof covers arithmetic on encoded readings. The [study test](tests/test_rattle.py) separately checks those readings against the CSV. The proof leaves file parsing, the sampling plan, chart rendering and the accuracy of source data outside its scope.
 
-See [the comparison format](reference/README.md#comparing-results) for testing another implementation. The [kernel tests](kernel/README.md) run separately with `make check-kernel` and require a recent Rust compiler.
-
-## Check the Rattle proof
-
-The [fixed study](examples/study/src/main.rt) uses the same three samples. It requires an exact numerator of 5520 and returns 92. The proof applies to the encoded readings and arithmetic. CSV parsing, the scientific choice of weights and rendered charts remain outside this proof.
-
-Run `make check-proof` in a disposable x86-64 Linux environment with AVX2. It installs a checksum-pinned community build of Rattle, checks the program twice in fresh workspaces, compares the binaries and requires a failed proof when the expected return value changes to 93.
-
-Read the [build requirements and trust assumptions](kernel/README.md) or inspect the [GitHub Actions results](https://github.com/oryxonchain/rattleR/actions/workflows/rattle.yml).
+The default compiler is a checksum-pinned community build. Read the [toolchain and trust assumptions](kernel/README.md#toolchain-and-assumptions) before interpreting the results. This research prototype cannot certify a study.

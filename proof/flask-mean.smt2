@@ -1,5 +1,5 @@
 ; rattleR | Equal flask weights, one horizontal bar
-; Run with z3 rattleR.smt2
+; Run from the repository root with z3 proof/flask-mean.smt2
 ; Expected answers in order: sat, unsat, unsat, unsat, unsat, unsat, sat, unsat.
 ; These obligations describe an arithmetic model. No parser, file, graphics
 ; library, compiler, JavaScript implementation, or hardware is verified here.

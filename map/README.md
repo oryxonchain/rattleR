@@ -12,16 +12,19 @@ This inventory describes a particular distribution. A binding can be a generic, 
 
 ## Rebuild
 
-Use a clean installation with the same package versions. Run from the project root. The script reads registrations as data. No upstream C implementation is linked into the engine.
+Run from the project root in a clean checkout with GNU R 4.6.2 and the [reference package versions](../reference/environment.tsv). The scripts overwrite the five inventory tables. Review the resulting diff.
 
 ```sh
-curl -fLO https://cran.r-project.org/src/base/R-4/R-4.6.2.tar.gz
-tar -xzf R-4.6.2.tar.gz
-python3 tools/map_core.py R-4.6.2
+set -e
+mkdir -p build/map
+curl -fL https://cran.r-project.org/src/base/R-4/R-4.6.2.tar.gz -o build/map/R-4.6.2.tar.gz
+echo 'c297040f6392b1dac6e5c0eb398422cfdaedf540ae2205edb9ad0d10cb10ee00  build/map/R-4.6.2.tar.gz' | sha256sum -c -
+tar -C build/map -xzf build/map/R-4.6.2.tar.gz
+python3 tools/map_core.py build/map/R-4.6.2
 Rscript --vanilla tools/map_namespaces.R
 ```
 
-The source archive used here has SHA-256 `c297040f6392b1dac6e5c0eb398422cfdaedf540ae2205edb9ad0d10cb10ee00`. Package exports can vary by platform and build. The parser checks the source count against the generated parser. The namespace script expects only the 29 reference packages with base or recommended priority. Tcl/Tk exports are listed even on a host without a display.
+Package exports can vary by platform and build. The parser checks the source count against the generated parser. The namespace script expects only the 29 reference packages with base or recommended priority. Tcl/Tk exports are listed even on a host without a display.
 
 ## Boundaries
 

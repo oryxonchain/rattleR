@@ -25,6 +25,6 @@ Run `z3 proof/flask-mean.smt2` from the repository root. Checked with Z3 4.13.3.
 | 7 | Can the example accept 92.0%, width 184, n = 3? | sat |
 | 8 | Can it accept 90.4%, width 181, n = 3? | unsat |
 
-These are results for the [SMT model](flask-mean.smt2). The proof boundary excludes the Rattle translation, the browser implementation, the input file, the generated SVG and the final pixels. A different sampling plan requires a separate specification.
+These results apply to the [SMT model](flask-mean.smt2). The [Rattle kernel](../kernel/README.md) has its own contracts and uses 1501 for a missing B because its inputs are unsigned. The solver does not check that translation, a file reader or rendered pixels. A different sampling plan requires a separate specification.
 
 See the [Z3 guide to validity](https://microsoft.github.io/z3guide/docs/logic/propositional-logic/) for the logic of checking for counterexamples.
