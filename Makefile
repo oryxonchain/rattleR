@@ -12,3 +12,7 @@ check-kernel:
 check-proof:
 	$(PYTHON) tests/test_rattle.py
 	$(PYTHON) -u tools/check_rattle.py
+
+.PHONY: check-repo
+check-repo:
+	$(PYTHON) tests/test_repository.py
