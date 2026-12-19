@@ -1,0 +1,94 @@
+line	symbol	production
+446	prog	END_OF_INPUT
+447	prog	'\n'
+448	prog	expr_or_assign_or_help '\n'
+449	prog	expr_or_assign_or_help ';'
+450	prog	error
+453	expr_or_assign_or_help	expr
+454	expr_or_assign_or_help	expr_or_assign_or_help EQ_ASSIGN expr_or_assign_or_help
+455	expr_or_assign_or_help	expr_or_assign_or_help '?' expr_or_assign_or_help
+458	expr_or_help	expr
+459	expr_or_help	expr_or_help '?' expr_or_help
+462	expr	NUM_CONST
+463	expr	STR_CONST
+464	expr	NULL_CONST
+465	expr	PLACEHOLDER
+466	expr	SYMBOL
+468	expr	'{' exprlist '}'
+469	expr	'(' expr_or_assign_or_help ')'
+471	expr	'-' expr %prec UMINUS
+472	expr	'+' expr %prec UMINUS
+473	expr	'!' expr %prec UNOT
+474	expr	'~' expr %prec TILDE
+475	expr	'?' expr_or_assign_or_help
+477	expr	expr ':' expr
+478	expr	expr '+' expr
+479	expr	expr '-' expr
+480	expr	expr '*' expr
+481	expr	expr '/' expr
+482	expr	expr '^' expr
+483	expr	expr SPECIAL expr
+484	expr	expr '~' expr
+485	expr	expr LT expr
+486	expr	expr LE expr
+487	expr	expr EQ expr
+488	expr	expr NE expr
+489	expr	expr GE expr
+490	expr	expr GT expr
+491	expr	expr AND expr
+492	expr	expr OR expr
+493	expr	expr AND2 expr
+494	expr	expr OR2 expr
+495	expr	expr PIPE expr
+496	expr	expr PIPEBIND expr
+497	expr	expr LEFT_ASSIGN expr
+498	expr	expr RIGHT_ASSIGN expr
+499	expr	FUNCTION '(' formlist ')' cr expr_or_assign_or_help %prec LOW
+501	expr	'\\' '(' formlist ')' cr expr_or_assign_or_help %prec LOW
+502	expr	expr '(' sublist ')'
+503	expr	IF ifcond expr_or_assign_or_help
+504	expr	IF ifcond expr_or_assign_or_help ELSE expr_or_assign_or_help
+505	expr	FOR forcond expr_or_assign_or_help %prec FOR
+506	expr	WHILE cond expr_or_assign_or_help
+507	expr	REPEAT expr_or_assign_or_help
+508	expr	expr LBB sublist ']' ']'
+509	expr	expr '[' sublist ']'
+510	expr	SYMBOL NS_GET SYMBOL
+511	expr	SYMBOL NS_GET STR_CONST
+512	expr	STR_CONST NS_GET SYMBOL
+513	expr	STR_CONST NS_GET STR_CONST
+514	expr	SYMBOL NS_GET_INT SYMBOL
+515	expr	SYMBOL NS_GET_INT STR_CONST
+516	expr	STR_CONST NS_GET_INT SYMBOL
+517	expr	STR_CONST NS_GET_INT STR_CONST
+518	expr	expr '$' SYMBOL
+519	expr	expr '$' STR_CONST
+520	expr	expr '@' SYMBOL
+521	expr	expr '@' STR_CONST
+522	expr	NEXT
+523	expr	BREAK
+527	cond	'(' expr_or_help ')'
+530	ifcond	'(' expr_or_help ')'
+533	forcond	'(' SYMBOL IN expr_or_help ')'
+537	exprlist	(empty)
+538	exprlist	expr_or_assign_or_help
+539	exprlist	exprlist ';' expr_or_assign_or_help
+540	exprlist	exprlist ';'
+541	exprlist	exprlist '\n' expr_or_assign_or_help
+542	exprlist	exprlist '\n'
+545	sublist	sub
+546	sublist	sublist cr ',' sub
+549	sub	(empty)
+550	sub	expr_or_help
+551	sub	SYMBOL EQ_ASSIGN
+552	sub	SYMBOL EQ_ASSIGN expr_or_help
+553	sub	STR_CONST EQ_ASSIGN
+554	sub	STR_CONST EQ_ASSIGN expr_or_help
+555	sub	NULL_CONST EQ_ASSIGN
+556	sub	NULL_CONST EQ_ASSIGN expr_or_help
+559	formlist	(empty)
+560	formlist	SYMBOL
+561	formlist	SYMBOL EQ_ASSIGN expr_or_help
+562	formlist	formlist ',' SYMBOL
+563	formlist	formlist ',' SYMBOL EQ_ASSIGN expr_or_help
+567	cr	(empty)
