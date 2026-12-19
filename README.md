@@ -22,3 +22,15 @@ If each sample should have equal weight, the answer is 92.0. Pool the five readi
 * Check numerical results, labels and geometry separately. A theorem about one formula does not cover a file reader, a browser or the scientific choice of analysis.
 
 This is a research prototype. Full R compatibility and an end-to-end proof are open engineering goals. Do not use it to certify research results.
+
+## Run the reference check
+
+On Debian 13 x86-64 with the [reference dependencies](reference/README.md), run the following from the repository root.
+
+```sh
+make check
+```
+
+The command downloads and verifies a local GNU R 4.6.2 runtime, checks the worked example and compares 24 cases across two fresh R processes. It then checks that substituting 90.4% for 92.0% produces a failing result. Use `make check-offline` for later runs with cached archives.
+
+See [the comparison format](reference/README.md#comparing-results) for testing another implementation. The [kernel tests](kernel/README.md) run separately with `make check-kernel` and require a recent Rust compiler.

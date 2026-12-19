@@ -35,3 +35,28 @@ In [replicates.csv](../examples/replicates.csv), each row is an independent samp
 The planned mean is (81 + 95 + 100) / 3 = **92.0%** for three independent samples. Pooling gives (80 + 82 + 94 + 96 + 100) / 5 = **90.4%** for five readings. Pooling reduces the weight of S3 and moves the result down by **1.6 percentage points**.
 
 [The study tests](../tests/replicates.R) check the raw readings, missingness, both denominators and both means against the hand calculations.
+
+## Comparing results
+
+Run `make check` from the repository root. Once the package cache is populated, `make check-offline` runs the same tests without downloading anything. Both commands require a matching runtime manifest, run the study assertions, launch the [cases](cases.R) in two separate R processes and compare both transcripts with the [frozen results](expected.tsv). The tests also supply the wrong pooled mean to the command line and require it to fail for that specific mismatch.
+
+To evaluate another implementation, produce a UTF-8 TSV with the same header and case IDs. The runner reads the file as data and never evaluates its contents.
+
+```sh
+python3 tools/check_reference.py --candidate path/to/results.tsv
+```
+
+The six comparison fields are exact strings. Each case describes an atomic vector or `NULL`. Case order may vary. Missing, repeated or extra IDs fail the comparison.
+
+| Field | Encoding |
+| --- | --- |
+| value | Unnamed value in GNU R `dput` format with integer suffixes, typed missing values and 17 significant digits for doubles |
+| type | `typeof` of the returned value |
+| names | Vector names in order, including duplicates, or `NULL` |
+| missing | Unnamed `is.na` mask in element order |
+| warnings | Character vector of messages in order, or `character(0)` |
+| error | Error message or `NULL`. A failed expression uses a `NULL` value and retains earlier warnings. |
+
+The display rounds 90.400000000000006 to 90.4%. The comparison preserves the full recorded precision. Keep the expected file under review. A normal check never rewrites it.
+
+This suite covers the selected GNU R behavior only. It does not run a Rattle proof checker or establish compatibility for arbitrary R programs.
