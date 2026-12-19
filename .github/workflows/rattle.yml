@@ -1,0 +1,44 @@
+name: Rattle study
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/rattle.yml
+      - .bazelversion
+      - MODULE.bazel
+      - MODULE.bazel.lock
+      - kernel/**
+      - examples/study/**
+      - examples/replicates.csv
+      - tools/rattle_toolchain.py
+      - tools/check_rattle.py
+      - tests/test_rattle.py
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [valid, wrong]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Check the proof runner
+        run: python3 tests/test_rattle.py
+      - name: Check the study contract on a fresh host
+        run: python3 -u tools/check_rattle.py --case "${{ matrix.case }}"
+      - name: Show proof diagnostics
+        if: always()
+        run: |
+          log="build/proof/${{ matrix.case }}/build.log"
+          if test -f "$log"; then
+            grep -E 'Checking the (theorem|verdict)|has goals|goal .*returns|Build completed|conditional|axiom ' "$log" || true
+          fi
