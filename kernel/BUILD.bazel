@@ -1,3 +1,6 @@
 load("@rattle//bazel:rules.bzl", "rattle_library")
 
-rattle_library(name = "flask")
+rattle_library(
+    name = "flask",
+    visibility = ["//examples/study:__pkg__"],
+)

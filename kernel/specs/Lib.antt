@@ -1,0 +1,7 @@
+from Prim.Native.Nat use ℕ, ◌+◌
+from native.Bool use eqb
+from std.Bool use cond
+
+-- Twice the mean of the available readings in one independent sample.
+abbrev pub contribution : ℕ → ℕ → ℕ
+contribution a b = cond (eqb b 1501) (a + a) (a + b)
