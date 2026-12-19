@@ -1,6 +1,7 @@
 """Build the fixed study in fresh workspaces and test a false postcondition."""
 import argparse
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -97,9 +98,10 @@ def check_actions(entries, wrong):
         mnemonic = action["mnemonic"]
         label = action.get("targetLabel")
         args = action.get("commandArgs", [])
-        if mnemonic == "RattleTake" or "--unproved" in args or "--axiom" in args:
+        flags = {arg.partition("=")[0] for arg in args}
+        if mnemonic == "RattleTake" or flags & {"--unproved", "--axiom"}:
             raise ValueError("Unexpected cached proof, unchecked build or axiom")
-        if label in (TARGET, "//kernel:flask") and "--unproved-module" in args:
+        if label in (TARGET, "//kernel:flask") and "--unproved-module" in flags:
             raise ValueError("A rattleR module was excluded from the proof")
         if mnemonic in ("RattleTheorem", "RattleVerdict") and label in (TARGET, "//kernel:flask"):
             if action.get("cacheHit"):
@@ -117,7 +119,7 @@ def check_rejection(status, log):
     # An out-of-memory kill, syntax error or download failure is never proof evidence.
     if status != 1 or "`main` has goals that its tactic doesn't prove" not in log:
         raise ValueError("Expected the proof checker to reject main's postcondition")
-    if "returns" not in log or "93" not in log:
+    if not re.search(r"^\s*goal returns, line [0-9]+\s*:\s*⟦result ≡ 93⟧", log, re.MULTILINE):
         raise ValueError("Expected the unsolved return goal for 93")
 
 
@@ -154,7 +156,7 @@ def check_case(name):
         except (ValueError, OSError, KeyError):
             print(log[-4000:], file=sys.stderr)
             raise
-    result["axioms"] = []
+    result["axioms"] = None if wrong else []
     summary = json.dumps(result, indent=2, sort_keys=True)
     (output / "result.json").write_text(summary + "\n", encoding="utf-8")
     print(summary, flush=True)
@@ -165,7 +167,7 @@ def check_case(name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", choices=("all", "valid", "wrong"), default="all")
+    parser.add_argument("--case", choices=("all", "valid", "repeat", "wrong"), default="all")
     args = parser.parse_args()
     prepare()
     if args.case == "all":

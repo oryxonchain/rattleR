@@ -50,6 +50,15 @@ class ProofRunnerTests(unittest.TestCase):
             with self.subTest(reason=reason), self.assertRaises(ValueError):
                 proof.check_rejection(code, reason)
 
+    def test_rejection_requires_the_specific_failed_goal(self):
+        message = "error: `main` has goals that its tactic doesn't prove\n"
+        goal = "    goal returns, line 9 : ⟦result ≡ 93⟧ where result = numerator-sum.result / 60"
+        proof.check_rejection(1, message + goal)
+        for wrong_goal in (goal.replace("returns", "prove"), goal.replace("93", "92"),
+                           "    goal returns, line 93 : ⟦result ≡ 92⟧"):
+            with self.subTest(goal=wrong_goal), self.assertRaises(ValueError):
+                proof.check_rejection(1, message + wrong_goal)
+
     def test_theorem_without_verdict_is_incomplete(self):
         entries = [action("RattleTheorem", "//kernel:flask"), action("RattleTheorem")]
         with self.assertRaises(ValueError):
@@ -60,6 +69,8 @@ class ProofRunnerTests(unittest.TestCase):
         for extra in [action("RattleTake"), action("RattleTheorem", cacheHit=True),
                       action("RattleTheorem", commandArgs=["--unproved-module", "study"]),
                       action("RattleVerdict", commandArgs=["--axiom", "example"]),
+                      action("RattleVerdict", commandArgs=["--axiom=example"]),
+                      action("RattleTheorem", commandArgs=["--unproved-module=study"]),
                       action("RattleBuild", commandArgs=["--unproved"])]:
             with self.subTest(action=extra), self.assertRaises(ValueError):
                 proof.check_actions([action("RattleTheorem", "//kernel:flask"),
