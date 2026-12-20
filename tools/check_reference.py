@@ -82,11 +82,22 @@ def check_scalars(home):
     print(f"{len(rows)} scalar types and values matched GNU R.")
 
 
+def check_vectors(home):
+    expected = (REF / "vectors.tsv").read_text(encoding="utf-8")
+    actual = run_r(home, REF / "vectors.R")
+    if expected != actual:
+        diff = unified_diff(expected.splitlines(True), actual.splitlines(True),
+                            fromfile="reference/vectors.tsv", tofile="GNU R")
+        raise ValueError("Vector reference changed\n" + "".join(diff))
+    print(f"{len(actual.splitlines()) - 1} vector records matched GNU R.")
+
+
 def check(offline, candidate):
     expected = parse((REF / "expected.tsv").read_text(encoding="utf-8"), "reference")
     with runtime(offline) as home:
         check_environment(manifest(home))
         check_scalars(home)
+        check_vectors(home)
         run_r(home, ROOT / "tests/replicates.R", REF / "replicates.R", EXAMPLE)
         command = (REF / "cases.R", REF / "replicates.R", EXAMPLE)
         first = parse(run_r(home, *command), "run 1")

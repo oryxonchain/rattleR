@@ -1,0 +1,95 @@
+id	source	type	length	values	names	missing	warnings
+logical	c(TRUE, FALSE, NA)	logical	3	TRUE,FALSE,NA	-	001	-
+integer	c(1L, NA_integer_, -2L)	integer	3	1,NA,-2	-	010	-
+double	c(1, NA_real_, NaN, Inf, -Inf)	double	5	1,NA,NaN,Inf,-Inf	-	01100	-
+logical_na	NA	logical	1	NA	-	1	-
+integer_na	NA_integer_	integer	1	NA	-	1	-
+double_na	NA_real_	double	1	NA	-	1	-
+logical_integer	c(TRUE, 2L, FALSE, NA)	integer	4	1,2,0,NA	-	0001	-
+integer_double	c(1L, NA_integer_, 2.5)	double	3	1,NA,2.5	-	010	-
+nested	c(c(1L, 2L), c(TRUE, 0.5))	double	4	1,2,1,0.5	-	0000	-
+names	c(a = 2, a = 4, 5, b = NA)	double	4	2,4,5,NA	a,a,,b	0001	-
+names_flat	c(s = c(a = 1, 2, z = 4), t = c(5, 6))	double	5	1,2,4,5,6	s.a,s2,s.z,t1,t2	00000	-
+names_empty	c(s = integer(0), 3)	double	1	3		0	-
+null	c()	NULL	0		-		-
+null_literal	NULL	NULL	0		-		-
+drop_null	c(NULL, 1L, NULL)	integer	1	1	-	0	-
+empty_numeric	numeric(0)	double	0		-		-
+empty_integer	integer(0)	integer	0		-		-
+empty_logical	logical(0)	logical	0		-		-
+empty_join	c(integer(0), double(0))	double	0		-		-
+len	length(c(2, NA, 4))	integer	1	3	-	0	-
+len_empty	length(logical(0))	integer	1	0	-	0	-
+len_null	length(NULL)	integer	1	0	-	0	-
+mask	is.na(c(a = 1, b = NA, c = NaN, d = Inf))	logical	4	FALSE,TRUE,TRUE,FALSE	a,b,c,d	0000	-
+mask_null	is.na(NULL)	logical	0		-		-
+mask_integer	is.na(c(1L, NA_integer_))	logical	2	FALSE,TRUE	-	00	-
+mask_count	sum(is.na(c(1L, NA, NA_real_, NaN, Inf)))	integer	1	3	-	0	-
+unary	-c(TRUE, FALSE, NA)	integer	3	-1,0,NA	-	001	-
+unary_plus	+c(a = TRUE, b = NA)	integer	2	1,NA	a,b	01	-
+add_integer	c(1L, NA_integer_, 3L) + 2L	integer	3	3,NA,5	-	010	-
+add_mixed	c(TRUE, FALSE, NA) + 0.25	double	3	1.25,0.25,NA	-	001	-
+empty_add	integer(0) + c(a = 2L, b = 3L)	integer	0		-		-
+empty_div	logical(0)/1L	double	0		-		-
+null_add	NULL + 1L	integer	0		-		-
+recycle_exact	c(1L, 2L, 3L, 4L) + c(10L, 20L)	integer	4	11,22,13,24	-	0000	-
+recycle_partial	c(1L, 2L, 3L) + c(1L, 2L)	integer	3	2,4,4	-	000	longer object length is not a multiple of shorter object length
+recycle_reverse	c(2L, 3L) * c(a = 1, b = 2, c = 3)	double	3	2,6,6	a,b,c	000	longer object length is not a multiple of shorter object length
+names_lhs	c(a = 1, b = 2) + c(c = 3, d = 4)	double	2	4,6	a,b	00	-
+names_rhs	c(1, 2) + c(c = 3, d = 4)	double	2	4,6	c,d	00	-
+names_short	c(a = 1) + c(1, 2)	double	2	2,3	-	00	-
+zero_divide	c(1, -1, 0, NA)/0	double	4	Inf,-Inf,NaN,NA	-	0011	-
+powers	c(NA, NaN, 1, 0, -2)^c(0, 0, NA, -1, 0.5)	double	5	1,1,1,Inf,NaN	-	00001	-
+power_inf	c(-Inf, Inf, -Inf, -Inf)^c(3, -1, 2, 0.5)	double	4	-Inf,0,Inf,NaN	-	0001	-
+na_nan	c(NA_real_, NaN) + c(NaN, NA_real_)	double	2	NA,NaN	-	11	-
+overflow_add	c(2147483647L, 2147483647L) + 1L	integer	2	NA,NA	-	11	NAs produced by integer overflow
+overflow_sub	-2147483647L - 1L	integer	1	NA	-	1	NAs produced by integer overflow
+overflow_mul	50000L * 50000L	integer	1	NA	-	1	NAs produced by integer overflow
+warning_order	c(2147483647L, 1L, 1L) + c(2L, 2L)	integer	3	NA,3,3	-	100	longer object length is not a multiple of shorter object length | NAs produced by integer overflow
+roots	sqrt(c(a = 4, b = -1, c = -2, d = NA, e = NaN))	double	5	2,NaN,NaN,NA,NaN	a,b,c,d,e	01111	NaNs produced
+logs	log(c(0, 1, -1, NA_real_, NaN))	double	5	-Inf,0,NaN,NA,NaN	-	00111	NaNs produced
+abs	abs(c(a = -2L, b = NA_integer_))	integer	2	2,NA	a,b	01	-
+sum_empty	sum(integer(0))	integer	1	0	-	0	-
+sum_double_empty	sum(numeric(0))	double	1	0	-	0	-
+sum_null	sum(NULL)	integer	1	0	-	0	-
+sum_no_args	sum()	integer	1	0	-	0	-
+sum_logical	sum(c(TRUE, FALSE, TRUE))	integer	1	2	-	0	-
+sum_missing	sum(c(1L, NA))	integer	1	NA	-	1	-
+sum_all_removed	sum(c(NA_integer_, NA), na.rm = TRUE)	integer	1	0	-	0	-
+sum_mixed	sum(1L, NA_real_, 2L, na.rm = TRUE)	double	1	3	-	0	-
+sum_big_integer	sum(c(2147483647L, 1L))	double	1	2147483648	-	0	-
+sum_overflow	sum(c(1e+308, 1e+308))	double	1	Inf	-	0	-
+sum_cancel	sum(c(1e+16, 1, -1e+16))	double	1	1	-	0	-
+sum_infinite	sum(c(Inf, -Inf))	double	1	NaN	-	1	-
+sum_nan_first	sum(c(NaN, NA_real_))	double	1	NaN	-	1	-
+sum_na_first	sum(c(NA_real_, NaN))	double	1	NA	-	1	-
+sum_drop	sum(c(1, NA, NaN, 4), na.rm = TRUE)	double	1	5	-	0	-
+mean_missing	mean(c(2, NA, 4))	double	1	NA	-	1	-
+mean_drop	mean(c(2, NA, 4), na.rm = TRUE)	double	1	3	-	0	-
+mean_script	x <- c(one = 2, two = NA, three = 4); mean(x, na.rm = TRUE)	double	1	3	-	0	-
+mean_named	mean(na.rm = TRUE, x = c(1, 2, NA))	double	1	1.5	-	0	-
+mean_logical	mean(c(TRUE, FALSE, TRUE))	double	1	0.66666666666666663	-	0	-
+mean_empty	mean(numeric(0))	double	1	NaN	-	1	-
+mean_null	mean(c())	double	1	NA	-	1	argument is not numeric or logical: returning NA
+mean_all_removed	mean(c(NA_real_, NaN), na.rm = TRUE)	double	1	NaN	-	1	-
+mean_nan	mean(c(NaN, 2))	double	1	NaN	-	1	-
+mean_na_nan	mean(c(NaN, NA))	double	1	NA	-	1	-
+mean_infinite	mean(c(Inf, 2))	double	1	Inf	-	0	-
+mean_opposite	mean(c(Inf, -Inf))	double	1	NaN	-	1	-
+mean_large	mean(c(1e+308, 1e+308))	double	1	1e+308	-	0	-
+mean_cancel	mean(c(1e+16, 1, -1e+16))	double	1	0.33365885416666669	-	0	-
+mean_small	mean(c(1e-300, 3e-300))	double	1	2.0000000000000001e-300	-	0	-
+mean_subnormal	mean(c(4.94065645841247e-324, 4.94065645841247e-324))	double	1	4.9406564584124654e-324	-	0	-
+mean_decimal	mean(c(0.1, 0.2, 0.3))	double	1	0.20000000000000001	-	0	-
+min_logical	min(c(TRUE, FALSE))	integer	1	0	-	0	-
+min_empty	min(integer(0))	double	1	Inf	-	0	no non-missing arguments to min; returning Inf
+max_empty	max()	double	1	-Inf	-	0	no non-missing arguments to max; returning -Inf
+min_all_removed	min(c(NA, NaN), na.rm = TRUE)	double	1	Inf	-	0	no non-missing arguments to min; returning Inf
+max_all_removed	max(c(NA_integer_, NA), na.rm = TRUE)	double	1	-Inf	-	0	no non-missing arguments to max; returning -Inf
+max_na	max(c(1L, NA_integer_))	integer	1	NA	-	1	-
+min_nan	min(NaN, 3)	double	1	NaN	-	1	-
+max_nan_na	max(NaN, NA_real_)	double	1	NA	-	1	-
+max_infinite	max(-Inf, 1, Inf)	double	1	Inf	-	0	-
+min_drop	min(NA_real_, 2L, 3L, na.rm = TRUE)	double	1	2	-	0	-
+max_drop	max(c(-1L, 0L, NA_integer_), na.rm = TRUE)	integer	1	0	-	0	-
+range	x <- c(a = 3, b = NA, c = 5); c(lo = min(x, na.rm = TRUE), hi = max(x, na.rm = TRUE))	double	2	3,5	lo,hi	00	-
