@@ -10,13 +10,13 @@ This inventory describes a particular distribution. A binding can be a generic, 
 | [Namespaces](packages.tsv) | 29 packages | Base and recommended libraries, including packages without namespace exports. |
 | [Exported bindings](exports.tsv) | 4,636 bindings | Linux x86-64. Formal parameter names for closures. A dash means no listed formals. |
 
-## Scalar syntax
+## Expression syntax
 
-[Scalar coverage](scalars.tsv) pairs each source line in the grammar with one [executable example](../reference/scalars.tsv) or a gap. A case exercises the listed subset only. For example, the call production covers direct calls to three functions. Each gap describes syntax outside the subset.
+The [coverage table](scalars.tsv) pairs each grammar line with an example or a gap. Plain IDs point to the [scalar transcript](../reference/scalars.tsv). IDs beginning with `vector:` point to the [vector transcript](../reference/vectors.tsv). A case exercises only the scope listed in its row. For example, an empty call such as `c()` is accepted while `c(1,)` is rejected. The [CLI guide](../engine/README.md#supported-syntax) lists the supported calls.
 
 ## Rebuild
 
-Run from the project root in a clean checkout with GNU R 4.6.2 and the [reference package versions](../reference/environment.tsv). The scripts overwrite the five generated inventory tables. Review the hand-maintained scalar coverage separately when the grammar changes. Review the resulting diff.
+Run from the project root in a clean checkout with GNU R 4.6.2 and the [reference package versions](../reference/environment.tsv). The scripts overwrite the five generated inventory tables. Review the hand-maintained expression coverage separately when the grammar changes. Review the resulting diff.
 
 ```sh
 set -e

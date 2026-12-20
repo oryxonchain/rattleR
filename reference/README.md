@@ -41,6 +41,31 @@ The planned mean is (81 + 95 + 100) / 3 = **92.0%** for three independent sample
 
 `make check-cli` compares the CLI output with this transcript without starting R. It checks integer text and double values at binary64 precision, including the sign of zero. The scalar transcript covers finite success cases. It is separate from the six-field comparison below.
 
+## Vector expressions
+
+[vectors.R](vectors.R) records a fixed set of expressions in [vectors.tsv](vectors.tsv). GNU R executes each trusted expression and writes its source, result and warnings. Both reference checks compare the full file byte for byte. They never send CLI input to GNU R.
+
+The [comparison tests](../tests/test_vectors.py) run the same sources through the CLI with `--fields`. Each row pairs a case ID and source with the following fields.
+
+| Field | Comparison |
+| --- | --- |
+| Type and length | Exact, including `NULL` versus a typed zero-length vector |
+| Values | Logical and integer values, `NA`, `NaN`, `Inf`, `-Inf` and the sign of zero must match exactly |
+| Finite doubles | Absolute tolerance 0 and relative tolerance `1e-14` using the larger absolute magnitude. Even the smallest positive subnormal must remain distinct from zero. |
+| Names | Exact order, including duplicate and empty names. A dash means the attribute is absent. |
+| Missing | One digit per element, with `1` for either `NA` or `NaN` |
+| Warnings | Exact messages in order, separated by a space, a vertical bar and a space in the file. A dash means none. |
+
+The tests deliberately alter a result, its type, names, length, missing mask and warning order to exercise the comparator. These rules apply to vector cases. The separate study format below uses exact strings throughout.
+
+For a wider comparison, run `make check` to populate the cache and `make check-cli` to build the executable. Then run this command from the repository root.
+
+```sh
+python3 tests/check_vector_grid.py
+```
+
+The [sweep](../tests/check_vector_grid.py) combines fixed operands and a seeded set of very small and very large numbers. It checks the frozen transcript first, then compares the extra expressions with the cached GNU R installation. Pass `bazel-bin/native/rattleR` as the final argument to check a completed native build. Results involving extended precision or mixtures of `NA` and `NaN` can depend on the runtime and platform.
+
 ## Comparing results
 
 Run `make check` to populate the package cache. Then `make check-offline` repeats the tests without downloading anything. Both commands require a matching runtime manifest, run the study assertions, launch the [cases](cases.R) in two separate R processes and compare both transcripts with the [frozen results](expected.tsv). The tests also supply the wrong pooled mean to the command line and require it to fail for that specific mismatch.
