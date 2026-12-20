@@ -75,7 +75,7 @@ fn no_prefix_tree_on_bad_input() {
 #[test]
 fn worked_example_uses_equal_sample_weights() {
     let tree = parse(include_str!("../examples/weights.R")).unwrap();
-    assert_eq!(tree.evaluate().unwrap(), rattler::Number::Double(92.0));
+    assert_eq!(tree.evaluate().unwrap().value.cells(), &[Some(92.0)]);
 }
 
 #[test]

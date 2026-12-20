@@ -1,4 +1,5 @@
 use crate::lexer::{lex, Kind, Token};
+use crate::Type;
 use crate::{
     Argument, Error, Expr, Function, Name, Node, NodeId, Operator, Program, Span, MAX_DEPTH,
 };
@@ -188,6 +189,16 @@ impl Parser<'_> {
             "abs" => Function::Abs,
             "sqrt" => Function::Sqrt,
             "log" => Function::Log,
+            "c" => Function::Combine,
+            "length" => Function::Length,
+            "is.na" => Function::IsNa,
+            "numeric" | "double" => Function::Initialize(Type::Double),
+            "logical" => Function::Initialize(Type::Logical),
+            "integer" => Function::Initialize(Type::Integer),
+            "sum" => Function::Sum,
+            "mean" => Function::Mean,
+            "min" => Function::Min,
+            "max" => Function::Max,
             _ => {
                 return Err(name
                     .span
@@ -196,21 +207,24 @@ impl Parser<'_> {
         };
         self.take(); // opening parenthesis
         let mut arguments = Vec::new();
-        loop {
-            self.lines();
-            let start = self.current().span;
-            let tag = self.tag();
-            let value = self.expression(0, depth + 1, true)?;
-            let span = start.through(self.nodes[value].span);
-            arguments.push(Argument {
-                name: tag,
-                value,
-                span,
-            });
-            if self.current().kind != Kind::Comma {
-                break;
+        self.lines();
+        if self.current().kind != Kind::Right {
+            loop {
+                self.lines();
+                let start = self.current().span;
+                let tag = self.tag();
+                let value = self.expression(0, depth + 1, true)?;
+                let span = start.through(self.nodes[value].span);
+                arguments.push(Argument {
+                    name: tag,
+                    value,
+                    span,
+                });
+                if self.current().kind != Kind::Comma {
+                    break;
+                }
+                self.take();
             }
-            self.take();
         }
         let span = name.span.through(self.close()?);
         Ok(self.push(

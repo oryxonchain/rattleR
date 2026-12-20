@@ -1,4 +1,4 @@
-use rattler::{parse, Error, Number, Span, MAX_BYTES};
+use rattler::{parse, Error, Span, MAX_BYTES};
 use std::io::{self, Read};
 
 fn fail(source: &str, error: Error) -> ! {
@@ -9,11 +9,12 @@ fn fail(source: &str, error: Error) -> ! {
 
 fn main() {
     let mut args = std::env::args_os().skip(1);
-    let typed = match args.next() {
-        None => false,
-        Some(arg) if arg == "--typed" && args.next().is_none() => true,
+    let mode = match args.next() {
+        None => "text",
+        Some(arg) if arg == "--typed" && args.next().is_none() => "typed",
+        Some(arg) if arg == "--fields" && args.next().is_none() => "fields",
         _ => {
-            eprintln!("usage: rattleR [--typed] < input.R");
+            eprintln!("usage: rattleR [--typed | --fields] < input.R");
             std::process::exit(2);
         }
     };
@@ -46,8 +47,17 @@ fn main() {
         }
     };
     match parse(source).and_then(|program| program.evaluate()) {
-        Ok(Number::Double(n)) => println!("{}{}", if typed { "double\t" } else { "" }, n),
-        Ok(Number::Integer(n)) => println!("{}{}", if typed { "integer\t" } else { "" }, n),
+        Ok(result) => {
+            for warning in result.warnings {
+                eprintln!("warning: {}", warning);
+            }
+            let value = result.value;
+            match mode {
+                "fields" => println!("{}", value.fields()),
+                "typed" => println!("{}\t{}", value.kind().label(), value.text()),
+                _ => println!("{}", value.text()),
+            }
+        }
         Err(error) => fail(source, error),
     }
 }

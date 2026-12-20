@@ -1,9 +1,15 @@
-//! Bounded scalar R expressions. The same sources build with Rattle and rustc.
+//! Bounded numeric R expressions. The same sources build with Rattle and rustc.
+mod arithmetic;
 mod eval;
+mod extended;
+mod format;
 mod lexer;
 mod parser;
+mod reduce;
+mod vector;
 
 pub use parser::parse;
+pub use vector::{Cell, Evaluation, Type, Vector, MAX_ELEMENTS};
 
 pub const MAX_BYTES: usize = 8192;
 pub const MAX_TOKENS: usize = 1024;
@@ -61,6 +67,9 @@ pub struct Error {
 pub enum Number {
     Integer(i32),
     Double(f64),
+    Logical(bool),
+    Missing(Type),
+    Null,
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
@@ -77,6 +86,14 @@ pub enum Function {
     Abs,
     Sqrt,
     Log,
+    Combine,
+    Length,
+    IsNa,
+    Initialize(Type),
+    Sum,
+    Mean,
+    Min,
+    Max,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

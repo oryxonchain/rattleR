@@ -1,4 +1,4 @@
-use crate::{Error, Number, Operator, Span, MAX_BYTES, MAX_TOKENS};
+use crate::{Error, Number, Operator, Span, Type, MAX_BYTES, MAX_TOKENS};
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub(super) enum Kind {
@@ -138,32 +138,26 @@ pub(super) fn lex(source: &str) -> Result<Vec<Token>, Error> {
                     i += 1;
                 }
                 let word = &source[start..i];
-                if matches!(
-                    word,
-                    "if" | "else"
-                        | "repeat"
-                        | "while"
-                        | "function"
-                        | "for"
-                        | "in"
-                        | "next"
-                        | "break"
-                        | "TRUE"
-                        | "FALSE"
-                        | "NULL"
-                        | "Inf"
-                        | "NaN"
-                        | "NA"
-                        | "NA_integer_"
-                        | "NA_real_"
-                        | "NA_complex_"
-                        | "NA_character_"
-                        | "..."
-                ) || (word.starts_with("..") && word.len() > 2 && digits(bytes, start + 2) == i)
-                {
-                    Kind::Invalid("unsupported reserved name")
-                } else {
-                    Kind::Word
+                match word {
+                    "TRUE" => Kind::Numeric(Number::Logical(true)),
+                    "FALSE" => Kind::Numeric(Number::Logical(false)),
+                    "NULL" => Kind::Numeric(Number::Null),
+                    "NA" => Kind::Numeric(Number::Missing(Type::Logical)),
+                    "NA_real_" => Kind::Numeric(Number::Missing(Type::Double)),
+                    "NA_integer_" => Kind::Numeric(Number::Missing(Type::Integer)),
+                    "NaN" => Kind::Numeric(Number::Double(f64::NAN)),
+                    "Inf" => Kind::Numeric(Number::Double(f64::INFINITY)),
+                    "if" | "else" | "repeat" | "while" | "function" | "for" | "in" | "next"
+                    | "break" | "NA_complex_" | "NA_character_" | "..." => {
+                        Kind::Invalid("unsupported reserved name")
+                    }
+                    _ if word.starts_with("..")
+                        && word.len() > 2
+                        && digits(bytes, start + 2) == i =>
+                    {
+                        Kind::Invalid("unsupported reserved name")
+                    }
+                    _ => Kind::Word,
                 }
             }
             _ => {
