@@ -49,13 +49,17 @@ class RepositoryTests(unittest.TestCase):
         for entry in exports:
             self.assertEqual(entry["version"], versions[entry["package"]], entry["package"])
 
-    def test_scalar_grammar_map(self):
+    def test_expression_grammar_map(self):
         grammar = rows("map/grammar.tsv")
         coverage = rows("map/scalars.tsv")
         self.assertEqual([r["line"] for r in grammar], [r["line"] for r in coverage])
         examples = rows("reference/scalars.tsv")
         names = {r["id"] for r in examples}
         self.assertEqual(len(examples), len(names))
+        vectors = rows("reference/vectors.tsv")
+        vector_names = {"vector:" + r["id"] for r in vectors}
+        self.assertEqual(len(vectors), len(vector_names))
+        names.update(vector_names)
         for entry in coverage:
             with self.subTest(line=entry["line"]):
                 self.assertTrue(entry["scope"].strip())

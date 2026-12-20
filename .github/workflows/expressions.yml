@@ -12,7 +12,11 @@ on:
       - engine/BUILD.bazel
       - engine/src/**
       - native/**
+      - Makefile
+      - examples/missing.R
       - reference/scalars.tsv
+      - reference/vectors.tsv
+      - tests/test_vectors.py
       - tests/test_cli.py
       - tools/rattle_toolchain.py
 

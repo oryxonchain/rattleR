@@ -9,9 +9,9 @@ line	status	case	scope
 455	gap	-	Help requests
 458	case	nested	Expression as an argument
 459	gap	-	Help requests inside calls
-462	case	decimal	Finite decimal, scientific or whole L literal
+462	case	decimal	Decimal, scientific, whole L, logical and special numeric constants
 463	gap	-	Strings
-464	gap	-	NULL
+464	case	vector:null_literal	NULL
 465	gap	-	Pipe placeholder
 466	case	assign	ASCII identifiers only
 468	gap	-	Blocks
@@ -22,10 +22,10 @@ line	status	case	scope
 474	gap	-	Unary formulas
 475	gap	-	Help requests
 477	gap	-	Sequences
-478	case	precedence	Scalar addition
-479	case	left_subtraction	Scalar subtraction
-480	case	precedence	Scalar multiplication
-481	case	left_division	Scalar division
+478	case	precedence	Scalar and vector addition
+479	case	left_subtraction	Scalar and vector subtraction
+480	case	precedence	Scalar and vector multiplication
+481	case	left_division	Scalar and vector division
 482	case	power_chain	Right-associative power
 483	gap	-	Special infix operators
 484	gap	-	Formulas
@@ -45,7 +45,7 @@ line	status	case	scope
 498	gap	-	Right assignment
 499	gap	-	Function definitions
 501	gap	-	Anonymous function shorthand
-502	case	nested	Direct calls to abs, sqrt and log only
+502	case	nested	Direct calls to allowlisted numeric functions
 503	gap	-	Conditions
 504	gap	-	Branches
 505	gap	-	For loops
@@ -78,7 +78,7 @@ line	status	case	scope
 542	gap	-	Expression lists in blocks
 545	case	absolute	One argument
 546	case	positional	Multiple arguments for log
-549	gap	-	Empty argument
+549	case	vector:null	Empty call only, no omitted arguments between commas
 550	case	nested	Positional argument
 551	gap	-	Missing named argument
 552	case	named	Exact named arguments

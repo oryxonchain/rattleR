@@ -23,5 +23,5 @@ jobs:
         run: python3 tests/test_rattle.py
       - name: Check the arithmetic and rounding expressions
         run: make check-kernel
-      - name: Check the scalar expression tree and CLI with Cargo
+      - name: Check the expression tree and CLI with Cargo
         run: make check-cli
