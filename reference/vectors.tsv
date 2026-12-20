@@ -93,3 +93,21 @@ max_infinite	max(-Inf, 1, Inf)	double	1	Inf	-	0	-
 min_drop	min(NA_real_, 2L, 3L, na.rm = TRUE)	double	1	2	-	0	-
 max_drop	max(c(-1L, 0L, NA_integer_), na.rm = TRUE)	integer	1	0	-	0	-
 range	x <- c(a = 3, b = NA, c = 5); c(lo = min(x, na.rm = TRUE), hi = max(x, na.rm = TRUE))	double	2	3,5	lo,hi	00	-
+sum_separate	sum(1e+16, 1, -1e+16)	double	1	0	-	0	-
+sum_grouped	sum(c(1e+16, 1), c(-1e+16, 2))	double	1	2	-	0	-
+sum_group_overflow	sum(c(1e+308, 1e+308), -Inf)	double	1	NaN	-	1	-
+sum_promote_early	sum(2147483647L, 1L, -1L)	double	1	2147483647	-	0	-
+sum_promote_late	sum(c(2147483647L, 1L, -1L))	integer	1	2147483647	-	0	-
+sum_nan_integer	sum(NaN, NA_integer_)	double	1	NA	-	1	-
+sum_nan_double	sum(NaN, NA_real_)	double	1	NaN	-	1	-
+sum_inf_then_na	sum(c(Inf, -Inf, NA_real_))	double	1	NaN	-	1	-
+sum_inf_group	sum(c(Inf, -Inf), NA_real_)	double	1	NaN	-	1	-
+mean_inf_then_na	mean(c(Inf, -Inf, NA_real_))	double	1	NA	-	1	-
+power_missing	c(NA_real_, NaN)^c(NaN, NA_real_)	double	2	NaN,NA	-	11	-
+scalar_missing	NA_integer_ + NaN	double	1	NaN	-	1	-
+named_missing	c(a = NA_integer_) + NaN	double	1	NA	a	1	-
+integer_missing	c(NA_integer_, NA_integer_) + NaN	double	2	NA,NA	-	11	-
+multiply_missing	NaN * c(1, NA_real_, 3)	double	3	NaN,NA,NaN	-	111	-
+recycled_missing	c(NA, NaN, NA) + c(NaN, NA)	double	3	NaN,NA,NaN	-	111	longer object length is not a multiple of shorter object length
+base_vector	log(c(a = 1, b = 8, c = 4), base = c(2, 10))	double	3	0,0.90308998699194354,2	a,b,c	000	-
+allocate	c(x = integer(2), y = logical(length = 3))	integer	5	0,0,0,0,0	x1,x2,y1,y2,y3	00000	-

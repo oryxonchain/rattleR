@@ -99,11 +99,25 @@ impl Vector {
             Operator::Divide | Operator::Power => Type::Double,
             _ => self.kind.max(rhs.kind).max(Type::Integer),
         };
+        // NA and NaN are both missing. Their distinct payloads survive
+        // differently on the pinned x86-64 build's scalar and recycled paths.
+        // Select them explicitly so another backend cannot change the result.
+        let integer_operand = self.kind == Type::Integer || rhs.kind == Type::Integer;
+        let plain_scalars = a == 1 && b == 1 && self.names.is_none() && rhs.names.is_none();
+        let prefer_right = match op {
+            Operator::Power => true,
+            Operator::Add | Operator::Multiply if integer_operand => plain_scalars,
+            Operator::Add | Operator::Multiply => a != b && b > 1,
+            _ => false,
+        };
         let mut overflow = false;
         let out = self.pairwise(rhs, kind, |left, right| {
             // These two identities hold even when the other operand is NA.
             if op == Operator::Power && (left == Some(1.0) || right == Some(0.0)) {
                 return Some(1.0);
+            }
+            if prefer_right && missing(left) && missing(right) {
+                return right;
             }
             let x = left?;
             if x.is_nan() {

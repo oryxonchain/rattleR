@@ -67,6 +67,7 @@ class CliTests(unittest.TestCase):
             ("-NULL", 1, 1, "invalid argument to unary operator"),
             ("integer(-1)", 1, 1, "expected a nonnegative whole length"),
             ("double(1.5)", 1, 1, "expected a nonnegative whole length"),
+            ("integer(TRUE)", 1, 1, "expected a nonnegative whole length"),
             ("logical(NA)", 1, 1, "expected a nonnegative whole length"),
             ("sqrt(-1); absent", 1, 11, "unknown name"),
             ("1; NA_character_", 1, 4, "unsupported reserved name"),

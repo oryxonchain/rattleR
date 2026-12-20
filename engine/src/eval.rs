@@ -113,7 +113,11 @@ fn call(
         let length = match x {
             None => 0,
             Some(v) => match v.cells.as_slice() {
-                [Some(n)] if n.is_finite() && *n >= 0.0 && *n == n.floor() => *n as usize,
+                [Some(n)]
+                    if v.kind != Type::Logical && n.is_finite() && *n >= 0.0 && *n == n.floor() =>
+                {
+                    *n as usize
+                }
                 _ => return Err(at.error("expected a nonnegative whole length")),
             },
         };

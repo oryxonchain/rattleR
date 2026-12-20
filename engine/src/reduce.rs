@@ -42,11 +42,56 @@ fn mean(values: &[f64], kind: Type) -> f64 {
         .as_double()
 }
 
-fn total(values: &[f64]) -> f64 {
-    let sum = values
-        .iter()
-        .fold(Extended::ZERO, |s, &x| s.add(Extended::finite(x)));
-    sum.as_double()
+// GNU R rounds each vector's extended sum to binary64 before combining
+// separate arguments. A single concatenated vector can give a different sum.
+fn subtotal(x: &Vector, remove: bool) -> Cell {
+    let mut finite = Extended::ZERO;
+    let mut infinity = 0.0;
+    for &cell in &x.cells {
+        if remove && missing(cell) {
+            continue;
+        }
+        let n = cell?;
+        if n.is_nan() || (n.is_infinite() && infinity == -n) {
+            return Some(f64::NAN);
+        }
+        if n.is_infinite() {
+            infinity = n;
+        } else {
+            finite = finite.add(Extended::finite(n));
+        }
+    }
+    Some(if infinity == 0.0 {
+        finite.as_double()
+    } else {
+        infinity
+    })
+}
+
+fn sum(inputs: &[&Vector], remove: bool) -> Vector {
+    let mut kind = Type::Integer;
+    for x in inputs {
+        kind = kind.max(x.kind);
+    }
+    let mut result: Cell = Some(0.0);
+    for x in inputs {
+        let part = subtotal(x, remove);
+        if part.is_none() && x.kind != Type::Double {
+            // Integer and logical NA terminate the sum, even after a NaN.
+            return Vector::scalar(kind, None);
+        }
+        if let Some(n) = result {
+            if !n.is_nan() {
+                result = part.map(|v| n + v);
+                if let Some(total) = result {
+                    if total.abs() > i32::MAX as f64 {
+                        kind = Type::Double;
+                    }
+                }
+            }
+        }
+    }
+    Vector::scalar(kind, result)
 }
 
 pub(super) fn reduce(
@@ -55,6 +100,9 @@ pub(super) fn reduce(
     remove: bool,
     warnings: &mut Vec<&'static str>,
 ) -> Vector {
+    if f == Function::Sum {
+        return sum(inputs, remove);
+    }
     let mut kind = Type::Integer;
     let mut finite = Vec::new();
     let mut absent: Option<Cell> = None;
@@ -68,7 +116,7 @@ pub(super) fn reduce(
         }
         for &cell in &x.cells {
             if missing(cell) {
-                if !remove && (absent.is_none() || (f != Function::Sum && cell.is_none())) {
+                if !remove && (absent.is_none() || cell.is_none()) {
                     absent = Some(cell);
                 }
             } else if let Some(n) = cell {
@@ -126,15 +174,8 @@ pub(super) fn reduce(
         f64::INFINITY
     } else if neg_inf {
         f64::NEG_INFINITY
-    } else if f == Function::Mean {
+    } else {
         mean(&finite, kind)
-    } else {
-        total(&finite)
     };
-    let promoted = if value.abs() > i32::MAX as f64 {
-        Type::Double
-    } else {
-        output
-    };
-    Vector::scalar(promoted, Some(value))
+    Vector::scalar(Type::Double, Some(value))
 }
